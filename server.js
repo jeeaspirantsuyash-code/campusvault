@@ -20,12 +20,20 @@ async function api(req,res,p,q){
  if(req.method==='POST'&&p==='/api/students'){let x=await body(req);try{if(!x.full_name||!x.email||!x.roll_no||!x.enrollment_id||!x.department||!x.program)throw Error('Please fill all required student fields');let i=db.prepare(`INSERT INTO students(college_id,full_name,email,roll_no,enrollment_id,department,program,year,section,cgpa,attendance,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).run(u.college_id,x.full_name,x.email,x.roll_no,x.enrollment_id,x.department,x.program,+x.year||1,x.section||'A',+x.cgpa||0,+x.attendance||0,+x.attendance<65?'Low Attendance':(x.status||'Active'));logAction('STUDENT_CREATED',{id:Number(i.lastInsertRowid)},u.college_id);return send(res,201,db.prepare('SELECT * FROM students WHERE id=?').get(i.lastInsertRowid))}catch(e){return send(res,400,{error:e.message})}}
  let sm=p.match(/^\/api\/students\/(\d+)$/);if(req.method==='DELETE'&&sm){db.prepare('DELETE FROM students WHERE id=? AND college_id=?').run(+sm[1],u.college_id);return send(res,200,{ok:true})}
  if(req.method==='GET'&&p==='/api/books')return send(res,200,college.books(u.college_id,q.search||''));
+ if(req.method==='POST'&&p==='/api/books')try{return send(res,201,college.addBook(u.college_id,await body(req)))}catch(e){return send(res,400,{error:e.message})}
+ let bm=p.match(/^\\/api\\/books\\/(\\d+)$/);if(req.method==='PUT'&&bm)try{return send(res,200,college.updateBook(u.college_id,+bm[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
+
  if(req.method==='GET'&&p==='/api/issues')return send(res,200,college.issues(u.college_id));
+ let ir=p.match(/^\\/api\\/issues\\/(\\d+)\\/renew$/);if(req.method==='POST'&&ir)try{return send(res,200,college.renewBook(u.college_id,+ir[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
+
  if(req.method==='POST'&&p==='/api/issues')try{return send(res,201,college.issueBook(u.college_id,await body(req)))}catch(e){return send(res,400,{error:e.message})}
  let im=p.match(/^\/api\/issues\/(\d+)\/return$/);if(req.method==='POST'&&im)try{return send(res,200,college.returnBook(u.college_id,+im[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
  if(req.method==='GET'&&p==='/api/fees/chart')return send(res,200,college.feeChart(u.college_id));
  if(req.method==='GET'&&p==='/api/fees/payments')return send(res,200,college.payments(u.college_id,q.search||''));
  if(req.method==='GET'&&p==='/api/fees/summary')return send(res,200,college.feeSummary(u.college_id));
+ if(req.method==='GET'&&p==='/api/fees/monthly')return send(res,200,college.monthlyFees(u.college_id));
+ if(req.method==='GET'&&p==='/api/fees/student-balances')return send(res,200,college.studentFeeBalances(u.college_id));
+
  if(req.method==='POST'&&p==='/api/fees/payments')try{return send(res,201,college.addPayment(u.college_id,await body(req)))}catch(e){return send(res,400,{error:e.message})}
  if(req.method==='GET'&&p==='/api/audit')return send(res,200,db.prepare('SELECT * FROM audit_log WHERE college_id=? ORDER BY id DESC LIMIT 50').all(u.college_id));
  if(req.method==='GET'&&p==='/api/backups')return send(res,200,db.prepare('SELECT * FROM backups ORDER BY id DESC').all());
