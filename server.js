@@ -21,10 +21,10 @@ async function api(req,res,p,q){
  let sm=p.match(/^\/api\/students\/(\d+)$/);if(req.method==='DELETE'&&sm){db.prepare('DELETE FROM students WHERE id=? AND college_id=?').run(+sm[1],u.college_id);return send(res,200,{ok:true})}
  if(req.method==='GET'&&p==='/api/books')return send(res,200,college.books(u.college_id,q.search||''));
  if(req.method==='POST'&&p==='/api/books')try{return send(res,201,college.addBook(u.college_id,await body(req)))}catch(e){return send(res,400,{error:e.message})}
- let bm=p.match(/^\\/api\\/books\\/(\\d+)$/);if(req.method==='PUT'&&bm)try{return send(res,200,college.updateBook(u.college_id,+bm[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
+ let bm=p.match(/^\/api\/books\/(\d+)$/);if(req.method==='PUT'&&bm)try{return send(res,200,college.updateBook(u.college_id,+bm[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
 
  if(req.method==='GET'&&p==='/api/issues')return send(res,200,college.issues(u.college_id));
- let ir=p.match(/^\\/api\\/issues\\/(\\d+)\\/renew$/);if(req.method==='POST'&&ir)try{return send(res,200,college.renewBook(u.college_id,+ir[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
+ let ir=p.match(/^\/api\/issues\/(\d+)\/renew$/);if(req.method==='POST'&&ir)try{return send(res,200,college.renewBook(u.college_id,+ir[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
 
  if(req.method==='POST'&&p==='/api/issues')try{return send(res,201,college.issueBook(u.college_id,await body(req)))}catch(e){return send(res,400,{error:e.message})}
  let im=p.match(/^\/api\/issues\/(\d+)\/return$/);if(req.method==='POST'&&im)try{return send(res,200,college.returnBook(u.college_id,+im[1],await body(req)))}catch(e){return send(res,400,{error:e.message})}
